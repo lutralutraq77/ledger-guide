@@ -50,12 +50,13 @@ await shot('marksold',{},async p=>{await nav(p,'Inventory');await p.getByRole('b
  [p=>M(p).getByText('Price').first(),'Leave empty if the till took the money.'],
  [p=>M(p).getByText('Delivery').first(),'Handed over, or To post if it needs sending.'],
  [p=>M(p).getByRole('button',{name:'Mark sold'}),'Save. Every live listing is withdrawn at once.']]);
-await shot('listings',{h:1420},async p=>{await nav(p,'Listings')},[
+await shot('listings',{h:1506},async p=>{await nav(p,'Listings')},[
  [p=>p.getByText('All channels').first(),'Show one marketplace.'],
  [p=>p.getByRole('button',{name:/Review queue/}),'Uploads waiting for you, while live sending is off.'],
  [p=>p.getByRole('button',{name:/Prepare uploads/}),'Build the uploads for the books you choose.'],
+ [p=>p.locator('[data-lst=Draft]'),'Drafts from AI Entry. They wait until you queue them.'],
  [p=>p.getByText('Failed').first(),'Counts by status. Click one to filter.'],
- [p=>p.locator('.cat-gap').first(),'Amazon has no category for some books. Fix it once for all of them.'],
+ [p=>p.locator('.cat-gap').first(),'A category that needs fixing, shown once for all its books.'],
  [p=>p.getByRole('button',{name:'Choose…'}).first(),'An Amazon row that waits for you says what it needs.'],
  [p=>p.getByRole('button',{name:'Retry'}).first(),'A failed upload says why. Fix, Retry or Skip it.'],
  [p=>p.getByText('Upload history').first(),'Every upload and feed file, with results.']]);
@@ -91,6 +92,12 @@ await shot('settings',{},async p=>{await settings(p,'General')},[
  [p=>M(p).getByText('Show the date and top tiles'),'Each setting, with a short note.'],
  [p=>M(p).getByText(/No changes|Unsaved/).first(),'Changes wait here until you press Save.'],
  [p=>M(p).getByRole('button',{name:'Save'}),'Save applies every change at once.']]);
+await shot('categories',{h:900},async p=>{await settings(p,'Categories & grades');await M(p).locator('#newCat2').evaluate(e=>{let s=e.parentElement;while(s.scrollHeight<=s.clientHeight+2||getComputedStyle(s).overflowY=='visible')s=s.parentElement;s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-16})},[
+ [p=>M(p).getByRole('button',{name:'New category…'}),'Add a category of your own.'],
+ [p=>M(p).locator('.fr',{has:p.locator('[data-catedit]')}),'A category you added, with the buttons to change it.'],
+ [p=>M(p).locator('[data-vat]').nth(1),'The VAT code for books in this category.'],
+ [p=>M(p).locator('[data-vatok]').nth(1).locator('xpath=..'),'Tick this once the accountant has confirmed the code.'],
+ [p=>M(p).locator('[data-caton]').nth(1),'Turn off a category you don’t stock.']]);
 await shot('locking',{},async p=>{await settings(p,'Locking')},[
  [p=>M(p).getByText('Lock the app after'),'Lock the whole app after idle time.'],
  [p=>M(p).getByText('Lock as soon as Settings closes'),'Lock Settings when it closes, or after a time.'],
