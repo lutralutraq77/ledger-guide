@@ -25,14 +25,16 @@ const settings=async(p,page)=>{await p.keyboard.press('Control+,');await p.waitF
 fs.mkdirSync(OUT,{recursive:true});
 
 const M=p=>p.locator('.modal').last();
-await shot('dashboard',{h:1240},async p=>{},[
+await shot('dashboard',{h:1536},async p=>{},[
  [p=>p.locator('.nv',{hasText:'Dashboard'}),'Main tabs. A number shows work waiting there.'],
  [p=>p.getByPlaceholder(/Search books/),'Search everything, or scan a barcode.'],
  [p=>p.locator('button.vi',{hasText:'Synced'}),'Last order sync and last backup. Click for more.'],
  [p=>p.getByText('Orders (7d)'),'Orders to send this week. Shop sales show as “+N sold in shop”.'],
  [p=>p.locator('.r2att-h'),'What needs a person, each with a button to deal with it.'],
- [p=>p.getByText('To ship (',{exact:false}),'Tick an order to mark it despatched.'],
- [p=>p.getByRole('button',{name:/Add or import orders/}),'Add an order by hand, or import an order file.']]);
+ [p=>p.getByText('To ship (',{exact:false}),'Orders to send. Tick one once it is packed.'],
+ [p=>p.getByRole('button',{name:'Cancelled',exact:true}),'Cancelled orders, and what to do about the book.'],
+ [p=>p.getByRole('button',{name:/Add or import orders/}),'Add an order by hand, or import an order file.'],
+ [p=>p.getByText('Waiting for payment').first(),'Not ready to send yet, and why.']]);
 await shot('inventory',{},async p=>{await nav(p,'Inventory')},[
  [p=>p.locator('[data-inv=list]'),'Record shows one book; Table shows the list.'],
  [p=>p.locator('button',{hasText:/^Available/}).first(),'Filter by status.'],
@@ -92,6 +94,10 @@ await shot('settings',{},async p=>{await settings(p,'General')},[
  [p=>M(p).getByText('Show the date and top tiles'),'Each setting, with a short note.'],
  [p=>M(p).getByText(/No changes|Unsaved/).first(),'Changes wait here until you press Save.'],
  [p=>M(p).getByRole('button',{name:'Save'}),'Save applies every change at once.']]);
+await shot('fairs',{h:900},async p=>{await settings(p,'Database');await M(p).locator('[data-r2a=tripoff]').first().evaluate(e=>{let s=e.parentElement;while(s.scrollHeight<=s.clientHeight+2||getComputedStyle(s).overflowY=='visible')s=s.parentElement;s.scrollTop=s.scrollHeight})},[
+ [p=>M(p).locator('[data-r2a=trip]'),'Before you go: make a copy of the books you’re taking.'],
+ [p=>M(p).locator('[data-r2a=tripback]').first(),'When you’re back: bring in the sales and changes.'],
+ [p=>M(p).locator('[data-r2a=tripoff]').first(),'Only if the copy will never come back.']]);
 await shot('categories',{h:900},async p=>{await settings(p,'Categories & grades');await M(p).locator('#newCat2').evaluate(e=>{let s=e.parentElement;while(s.scrollHeight<=s.clientHeight+2||getComputedStyle(s).overflowY=='visible')s=s.parentElement;s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-16})},[
  [p=>M(p).getByRole('button',{name:'New category…'}),'Add a category of your own.'],
  [p=>M(p).locator('.fr',{has:p.locator('[data-catedit]')}),'A category you added, with the buttons to change it.'],
